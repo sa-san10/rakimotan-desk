@@ -1,7 +1,7 @@
 // 音：声と BGM（録音した mp3）と、プログラムで鳴らす効果音
 let ctx, master, voiceBus, sfxBus, analyser, buf8, current = null;
 const cache = new Map();
-export const audio = { muted: false, level: 0, speaking: null, bgm: true, volume: 0.5, beat: 0, mouth: { aa: 0, ih: 0, ou: 0, ee: 0, oh: 0 }, shut: 0, at: -1 }; // at＝いまのセリフの何秒目か、volume＝BGM の大きさ、beat＝BGM のいまの強さ
+export const audio = { muted: false, level: 0, speaking: null, bgm: true, volume: 0.3, beat: 0, mouth: { aa: 0, ih: 0, ou: 0, ee: 0, oh: 0 }, shut: 0, at: -1 }; // at＝いまのセリフの何秒目か、volume＝BGM の大きさ、beat＝BGM のいまの強さ
 // 口の形：声ごとに、いつどの形か（src/mouth.json。tools/mouth.py が波形と読みから作る）。小文字＝あいうえお、大文字＝次の母音を少しせまい口で待つ、n＝前の形のまま小さく、m＝閉じる、-＝休み。数は 1/100 秒
 const VOWEL = { a: 'aa', i: 'ih', u: 'ou', e: 'ee', o: 'oh' }; let shapes = {};
 export const setShapes = (s) => { shapes = s; };

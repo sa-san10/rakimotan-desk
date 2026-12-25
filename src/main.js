@@ -203,7 +203,7 @@ async function main() {
   const n = {}, turn = (k, m) => (n[k] = ((n[k] ?? -1) + 1) % m); let lampOn = true, ballV = 0, cdV = 0, wob = new Map(), hits = [], phoneT = 0, modemT = 0, spkT = 0;
   const wobble = (o, k = 1) => wob.set(o, { t: 0, k }); const setLamp = (on) => { lampOn = on; const u = lamp.userData; u.inner.material.color.set(on ? '#ffd58c' : '#6a5a90'); u.bulb.material.color.set(on ? '#fffbea' : '#8d83ad'); u.gl.visible = on; };
   const reboot = async () => { sfx.pop(); say('raki', 'reboot', { at: [[1.42, () => { sfx.click(); sfx.glitch(); spark(headPos('raki'), 26); os.boot(); }]] }); };
-  let pagI = 0, pagT = 0, shot = 0, dev = 1, capV = 0, camV = 0, camLed = 0, handV = 0, lavaI = 0; const hop = new Map(), bgm = () => { audio.bgm = !audio.bgm; if (audio.bgm && !audio.volume) audio.volume = 0.5; sfx.click(); spkT = 1; showVol(); toast(audio.bgm ? '♪ ' + SONG : '♪ BGM オフ'); }, showVol = () => { const v = audio.bgm ? Math.round(audio.volume * 100) : 0; $('#vol input').value = v; $('#vol output').textContent = v ? v + '%' : 'オフ'; };
+  let pagI = 0, pagT = 0, shot = 0, dev = 1, capV = 0, camV = 0, camLed = 0, handV = 0, lavaI = 0; const hop = new Map(), bgm = () => { audio.bgm = !audio.bgm; if (audio.bgm && !audio.volume) audio.volume = 0.3; sfx.click(); spkT = 1; showVol(); toast(audio.bgm ? '♪ ' + SONG : '♪ BGM オフ'); }, showVol = () => { const v = audio.bgm ? Math.round(audio.volume * 100) : 0; $('#vol input').value = v; $('#vol output').textContent = v ? v + '%' : 'オフ'; };
   // ちびキャラ：らきもたんから順に、ぽんっ
   let chibi = false; const turnChibi = (on) => { chibi = on; $('#chibi').setAttribute('aria-pressed', String(on)); if (view.mode !== 'home') go('home'); [raki, nyamu].forEach((d, i) => setTimeout(() => { d.chibi = +chibi; sfx.puff(); spark(headPos(d.name), 30); }, i * 240)); const id = on ? 'chibi' : 'big'; duet([['raki', id], ['nyamu', id]]); };
   const TAP = {
@@ -235,7 +235,7 @@ async function main() {
     mug: () => { sfx.pop(); wobble(mug); toast('えんぴつ立て。のみものは こぼすから だめ'); }, floppy: () => { sfx.click(); toast('1.44MB の ゆめが つまってる'); },
   };
   const petTap = (k) => { (k === 'food' ? pet.userData.L : pet.userData.R).userData.push = 0.15; PET.act = k; PET.at = 0; PET[k] = Math.min(3, PET[k] + 1); PET.call = 60; try { localStorage.setItem('rakimo-pet', JSON.stringify({ food: PET.food, love: PET.love })); } catch {} if (k === 'food') { sfx.petEat(); if (!audio.speaking) turn('food', 2) ? say('nyamu', 'pet') : say('raki', 'food'); } else sfx.petHappy(); };
-  let toastT; function toast(s, ms = 1700) { const e = $('#toast'); e.textContent = s; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), ms); }
+  let toastT; function toast(s, ms = 1700) { const e = $('#toast'); e.textContent = s.replace(/。(?=[^」）]|$)/g, '　').replace(/、/g, ' ').trim(); e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), ms); }
 
   /* ---------- 本：1 回目のタップで近づいて、もう 1 回で手に取ってひらく ---------- */
   const keep = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };

@@ -31,8 +31,10 @@ button:disabled { color: #6d6786; cursor: progress; }
 #reader { position: absolute; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; width: max-content; max-width: calc(100vw - 12px); }
 #reader button { flex: none; white-space: nowrap; }
 #reader span { min-width: 92px; overflow: hidden; text-overflow: ellipsis; padding: 5px 12px; text-align: center; color: #fff; background: rgba(23, 20, 58, .78); font-family: Mochiy, ZenMaru, sans-serif; white-space: nowrap; }
-#hint, #toast { position: absolute; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); margin: 0; width: max-content; max-width: calc(100vw - 32px); padding: 8px 18px; background: rgba(23, 20, 58, .82); color: #fff; text-align: center; }
-#toast { position: fixed; bottom: 76px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+#hint, #toast { position: absolute; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); margin: 0; width: max-content; max-width: calc(100vw - 32px); color: #fff; text-align: center; }
+#hint { padding: 8px 18px; background: rgba(23, 20, 58, .82); }
+/* 物をタップしたときの字幕：うしろの箱はなし。白い字に、夜の色のふちどり */
+#toast { position: fixed; bottom: 76px; padding: 4px 6px; font: 400 20px/1.55 Mochiy, ZenMaru, sans-serif; letter-spacing: .04em; text-shadow: 3px 0px 0 var(--night), 2.8px 1.1px 0 var(--night), 2.1px 2.1px 0 var(--night), 1.1px 2.8px 0 var(--night), 0px 3px 0 var(--night), -1.1px 2.8px 0 var(--night), -2.1px 2.1px 0 var(--night), -2.8px 1.1px 0 var(--night), -3px 0px 0 var(--night), -2.8px -1.1px 0 var(--night), -2.1px -2.1px 0 var(--night), -1.1px -2.8px 0 var(--night), 0px -3px 0 var(--night), 1.1px -2.8px 0 var(--night), 2.1px -2.1px 0 var(--night), 2.8px -1.1px 0 var(--night), 0 4px 12px rgba(10, 8, 40, .7); opacity: 0; transition: opacity .2s; pointer-events: none; }
 #toast.on { opacity: 1; }
 
 #bubble, #toast, #hint { line-break: strict; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; } /* 空白と「、。！？」のあとだけで折る */
