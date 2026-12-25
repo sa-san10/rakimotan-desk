@@ -21,6 +21,7 @@
 <link rel="modulepreload" href="src/audio.js">
 <link rel="modulepreload" href="src/books.js">
 <link rel="modulepreload" href="src/crt.js">
+<link rel="modulepreload" href="src/demo.js">
 <link rel="modulepreload" href="src/disks.js">
 <link rel="modulepreload" href="src/figure.js">
 <link rel="modulepreload" href="src/geo.js">
@@ -52,12 +53,13 @@
 <div id="bubble" aria-live="polite"></div>
 <div id="toast" role="status"></div>
 <div id="ui" hidden>
-  <div class="left"><button id="back" hidden>← もどる</button><button id="chibi" aria-pressed="false">ちびキャラ</button></div>
+  <div class="left"><button id="back" hidden>← もどる</button><button id="chibi" aria-pressed="false">ちびキャラ</button><button id="show">デモ</button></div>
   <div class="right"><button id="bgm" aria-expanded="false" aria-controls="vol" aria-label="BGM の大きさ">♪</button><button id="mute" aria-pressed="false">音 オン</button><button id="info">これはなに？</button></div>
   <label id="vol" hidden><span>BGM</span><input type="range" min="0" max="100" step="5" value="30"><output>30%</output></label>
   <div id="reader" hidden><button id="prev">◀ まえ</button><span id="pg" aria-live="polite"></span><button id="next">つぎ ▶</button></div>
   <p id="hint" hidden>ふたりや机の上のものを、タップしてみてね。<br>ゆびやマウスで横になぞると、くるっと回せるよ</p>
 </div>
+<div id="demo" hidden><div class="curtain"><b id="count"></b></div><div id="cap"></div><div id="hand" aria-hidden="true"></div></div>
 <section id="title">
   <div class="win">
     <div class="bar"><span>rakimotan.exe</span><i aria-hidden="true"></i></div>
@@ -65,6 +67,7 @@
       <h1>らきもたんの<br>ミニチュアデスク</h1>
       <p>1999年の夜、机の上。<br>手のひらサイズのふたりが、<br>きみを待ってるの。</p>
       <button id="start" disabled>よみこみちゅう…</button>
+      <button id="start2" hidden>デモを見る（約1分）</button>
       <p class="note" id="err">声と音が出ます</p>
     </div>
   </div>
@@ -82,7 +85,8 @@
       <li>フォント：Mochiy Pop One、Zen Maru Gothic、M PLUS 1（SIL OFL 1.1）</li>
       <li>声は Gemini TTS、絵の素材は GPT Image と Gemini で作りました</li>
     </ul>
-    <form method="dialog"><button>とじる</button></form>
+    <p>「デモ」を押すと、ふたりが約1分、自分で動いてお部屋を案内します。とちゅうで画面をタップすると、おわります。</p>
+    <form method="dialog"><button type="button" id="show2">デモを見る</button> <button>とじる</button></form>
   </div>
 </dialog>
 </body>

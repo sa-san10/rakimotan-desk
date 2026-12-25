@@ -80,11 +80,11 @@ export function makeRoom({ man, buf, img }) {
   const sky = wall('sky', -7.7, 4.8, 9.4, 9, { at: [-8.3, 6.3, -10.9], d: 9.1, n: [0.06, -0.12, 1], far: 46, tall: { c: new THREE.Vector3(-8.94, 6.3, -10.9), n: [0.126, -0.119, 1] } }); wall('posterR', 7.95, 4.75, 2.75, 4.12); wall('posterN', 11.05, 4.85, 2.65, 3.98); wall('cal', 22.75, 5.25, 2.9, 4.2, { n: [-0.25, 0.02, 1] }); wall('cork', -18.6, 4.75, 5.2, 3.8, { n: [0.15, 0, 1] });
   zone('shelf', [16.7, 1.7, -9.9], [8.2, 11, 1.9], { at: [16.75, 2.9, -9.6], w: 8.8, h: 8.4, n: [-0.28, 0.06, 1] }); zone('bed', [-20, -0.4, -7.3], [13.4, 4.6, 7.6], { at: [-19.6, 0.5, -8.4], w: 11.5, h: 5.8, n: [0.24, 0.2, 1] });
   zone('frames', [24.85, 4.15, -5.4], [0.1, 4.2, 3.4], { at: [24.8, 4.15, -5.4], w: 3.7, h: 4.6, n: [-1, 0.03, 0.25] }); const tree = zone('tree', [-6.55, 2.0, -9.95], [2.3, 3.4, 1.6], { at: [-6.75, 2.0, -9.9], d: 8.4, n: [0.06, 0.3, 1] }); const tvz = { at: [21.8, 1.02, -7.78], w: 5.4, h: 4.3, n: [-0.9, 0.1, 0.42] }; parts.tv.userData.view = tvz; zone('tv', [23.1, 0.75, -8.05], [3.4, 2.9, 2.2], tvz, -1.15); zone('gift', [22.8, 1.2, -4.6], [2.4, 3.6, 3.4], { at: [22.6, 1.0, -5.0], w: 5, h: 4.2, n: [-1, 0.12, 0.35] });
-  let wait = 26, hum = 0; const hang = [0, 1, 2, 3].map((i) => parts['hang' + i]).filter(Boolean);
+  let wait = 26, hum = 0, gain = 1; const hang = [0, 1, 2, 3].map((i) => parts['hang' + i]).filter(Boolean);
   room.userData = { U, parts, sky, tree, shoot(x = -19.5, y = 9.2) { out.userData.star.position.set(x, y, -57.5); U.shoot.value = 0; wait = 45 + Math.random() * 45; }, tvNext() { U.tv.value.x = [2, 3, 1, 0][U.tv.value.x]; hum = 0.35; return U.tv.value.x; },
-    update(dt, lampOn, near = false, atSky = false) {
+    update(dt, lampOn, near = false, atSky = false, k = 1) {
       M.lace.depthWrite = atSky; // 夜空を見るときは、カーテンごしの街もカーテンといっしょにぼかす（ふだんは街の丸いボケを生かす）
-      U.gain.value.x += ((near ? 1.32 : 1.06) - U.gain.value.x) * Math.min(1, dt * 3); // 近くで見るときは、目がなれたように少し明るく
+      gain += ((near ? 1.32 : 1.06) - gain) * Math.min(1, dt * 3); U.gain.value.x = gain * k; // 近くで見るときは、目がなれたように少し明るく
       U.t.value += dt; U.lamp.value += ((lampOn ? 1 : 0) - U.lamp.value) * Math.min(1, dt * 12); U.shoot.value = Math.min(1, U.shoot.value + dt / 1.5); if ((wait -= dt) < 0) this.shoot(); hum = Math.max(0, hum - dt); U.tv.value.y = hum > 0 ? 1 : 0;
       hang.forEach((h, i) => { const s = h.userData; s.spin = (s.spin || 0) * Math.exp(-dt * 0.9); s.turn = (s.turn || 0) + s.spin * dt; h.rotation.y = Math.sin(U.t.value * (0.22 + i * 0.05) + i * 1.7) * 0.9 + s.turn; });
     } };

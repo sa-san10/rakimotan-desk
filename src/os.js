@@ -63,6 +63,7 @@ export class OS {
       if (t > 1.5) { this.text('らきもOS 1999', 320, 268, 58, '#ffffff', 'center', 'Mochiy'); const p = Math.min(1, (t - 1.5) / 1); this.bevel(150, 330, 340, 34, true, '#2b2a52'); for (let i = 0; i < Math.floor(p * 16); i++) { c.fillStyle = ['#ff8fb6', '#ffe14d', '#7fe3ee', '#b9a2ff'][i % 4]; c.fillRect(158 + i * 20.4, 338, 16, 18); } }
       c.drawImage(this.scan, 0, 0); return;
     }
+    if (this.full) { this.full(c); c.drawImage(this.scan, 0, 0); return; } // デモのおわりの題名
     // 壁紙
     c.fillStyle = C.teal; c.fillRect(0, 0, W, H); c.fillStyle = 'rgba(0,70,90,.07)'; for (let j = 0; j < H; j += 8) c.fillRect(0, j, W, 3);
     for (let i = 0; i < 6; i++) { const x = this.ix(i), y = this.iy(i); if (this.sel === i && !this.app) { c.fillStyle = 'rgba(58,79,208,.35)'; c.fillRect(x - 74, y - 52, 148, 150); } this.icon(i, x - 52, y - 52, 104); if (!this.labels && this.sel !== i) continue; c.font = F(20); const n = this.apps[i].name, w = c.measureText(n).width; c.fillStyle = 'rgba(16,70,90,.55)'; c.fillRect(x - w / 2 - 7, y + 60, w + 14, 27); this.text(n, x, y + 74, 20, '#fff', 'center'); }

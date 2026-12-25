@@ -1,11 +1,13 @@
 // 音：声と BGM（録音した mp3）と、プログラムで鳴らす効果音
 let ctx, master, voiceBus, sfxBus, analyser, buf8, current = null;
 const cache = new Map();
-export const audio = { muted: false, level: 0, speaking: null, bgm: true, volume: 0.3, beat: 0, mouth: { aa: 0, ih: 0, ou: 0, ee: 0, oh: 0 }, shut: 0, at: -1 }; // at＝いまのセリフの何秒目か、volume＝BGM の大きさ、beat＝BGM のいまの強さ
+export const audio = { muted: false, level: 0, speaking: null, bgm: true, volume: 0.3, dim: 1, beat: 0, mouth: { aa: 0, ih: 0, ou: 0, ee: 0, oh: 0 }, shut: 0, at: -1 }; // at＝いまのセリフの何秒目か、volume＝BGM の大きさ、dim＝デモの始めと終わりに曲を小さくする（0〜1）、beat＝BGM のいまの強さ
 // 口の形：声ごとに、いつどの形か（src/mouth.json。tools/mouth.py が波形と読みから作る）。小文字＝あいうえお、大文字＝次の母音を少しせまい口で待つ、n＝前の形のまま小さく、m＝閉じる、-＝休み。数は 1/100 秒
 const VOWEL = { a: 'aa', i: 'ih', u: 'ou', e: 'ee', o: 'oh' }; let shapes = {};
 export const setShapes = (s) => { shapes = s; };
 const track = (name) => { let t = 0; return [...(shapes[name] || '').matchAll(/([a-zA-Z-])(\d+)/g)].map(([, c, n]) => ({ c, end: (t += n / 100) })); };
+
+export const voiceLen = (name) => { const q = track(name); return q.length ? q[q.length - 1].end : 1.8; }; // 声の長さ（秒）
 
 export function startAudio() {
   if (ctx) { ctx.resume(); return; }
@@ -24,7 +26,7 @@ async function load(name) {
   if (!cache.has(name)) cache.set(name, fetch(`assets/voice/${name}.mp3?v=2`).then((r) => { if (!r.ok) throw new Error('声が無い: ' + name); return r.arrayBuffer(); }).then((b) => ctx.decodeAudioData(b)).catch((e) => { cache.delete(name); throw e; }));
   return cache.get(name);
 }
-export function preload(names) { if (ctx) names.forEach((n) => load(n).catch(() => {})); }
+export const preload = (names) => (ctx ? Promise.all(names.map((n) => load(n).catch(() => {}))) : Promise.resolve());
 
 let ticket = 0;
 // 1 つのセリフを流す。前のセリフは止める。終わったら（止められたら false で）返る
@@ -103,9 +105,12 @@ function openBgm() { // 「でんげんを入れる」を押したときに 1 �
   bgmEl = new Audio('assets/bgm/matteru_orgel.mp3'); bgmEl.loop = true; bgmBus = ctx.createGain(); bgmBus.gain.value = 0; bgmAn = ctx.createAnalyser(); bgmAn.fftSize = 512; bgm8 = new Uint8Array(512);
   ctx.createMediaElementSource(bgmEl).connect(bgmBus); bgmBus.connect(bgmAn); bgmBus.connect(master); bgmEl.play().catch(() => {});
 }
+// デモ用：曲の頭出しと、いま何秒目か（鳴っていないときは -1）
+export function seekBgm(sec) { if (!bgmEl) return; bgmEl.currentTime = sec; goal = audio.bgm ? audio.volume * audio.dim : 0; bgmBus.gain.cancelScheduledValues(ctx.currentTime); bgmBus.gain.setValueAtTime(goal, ctx.currentTime); bgmEl.play().catch(() => {}); }
+export const bgmAt = () => (bgmEl && !bgmEl.paused && !bgmEl.seeking && ctx.state === 'running' ? bgmEl.currentTime : -1);
 // quiet＝ほかの曲（オルゴールのアプリ・音の出る本）が鳴る間。止めた所から、つづきを流す。ふたりがしゃべる間は少し小さくする
 export function updateBgm(dt, quiet) {
-  audio.beat = 0; if (!bgmEl || ctx.state !== 'running') return; const on = audio.bgm && !quiet && audio.volume > 0, v = on ? audio.volume * (audio.speaking ? 0.55 : 1) : 0;
+  audio.beat = 0; if (!bgmEl || ctx.state !== 'running') return; const on = audio.bgm && !quiet && audio.volume > 0, v = on ? audio.volume * (audio.speaking ? 0.55 : 1) * audio.dim : 0;
   if (v !== goal) { bgmBus.gain.setTargetAtTime(v, ctx.currentTime, !on ? 0.12 : audio.speaking ? 0.1 : 0.45); goal = v; }
   wait -= dt; if (on) { off = 0; if (bgmEl.paused && wait < 0) { wait = 1; bgmEl.play().catch(() => {}); } } else if (!bgmEl.paused && (off += dt) > 0.8) bgmEl.pause();
   if (on && !bgmEl.paused) { bgmAn.getByteTimeDomainData(bgm8); let s = 0; for (const x of bgm8) s += ((x - 128) / 128) ** 2; audio.beat = Math.min(1, (Math.sqrt(s / 512) * 5) / audio.volume); }
